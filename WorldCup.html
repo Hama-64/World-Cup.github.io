@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>  2026 مۆندیالی</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght=300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        *, button, span, div, p, h1, h2, h3, h4 {
+            font-family: 'Vazirmatn', sans-serif !important;
+        }
+
+        body { 
+            background: radial-gradient(circle at top, #1e293b, #0f172a, #020617);
+        }
+        
+        .glass-card {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        @keyframes pulse-gold {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .animate-gold {
+            animation: pulse-gold 3s infinite ease-in-out;
+        }
+
+        .flag-img {
+            width: 24px;
+            height: 16px;
+            object-fit: cover;
+            border-radius: 2px;
+            display: inline-block;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+
+        /* ستایلی بۆکسی یارییەکان لە ناو مۆدۆڵ بەبێ ناو */
+        .bracket-slot {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 6px;
+            width: 46px;
+            height: 30px;
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .poster-flag {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .poster-flag-empty {
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.01);
+            border: 1px dashed rgba(255,255,255,0.15);
+            border-radius: 5px;
+        }
+
+        /* دروستکردنی هێڵکاری ستانداردی ڕاستەقینەی درەختی یارییەکان */
+        .bracket-connector-left, .bracket-connector-right {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* هێڵەکانی لای چەپ */
+        .bracket-connector-left::after {
+            content: '';
+            position: absolute;
+            right: -14px;
+            top: 25%;
+            bottom: 25%;
+            width: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-left: none;
+            z-index: 1;
+        }
+
+        /* هێڵەکانی لای ڕاست */
+        .bracket-connector-right::after {
+            content: '';
+            position: absolute;
+            left: -14px;
+            top: 25%;
+            bottom: 25%;
+            width: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-right: none;
+            z-index: 1;
+        }
+
+        /* لابردنی هێڵی بەستەر بۆ یاری کۆتایی چونکە ناچێتە قۆناغی تر */
+        .final-column-fix::after {
+            display: none !important;
+        }
+
+        /* چاککردنی کۆتایی سکرۆڵ بە شێوازی فۆڕمی ڕاستەقینەی درەختی بەبێ تێکچوون */
+        .modal-scroll-wrapper {
+            width: 100%;
+            overflow-x: auto !important;
+            overflow-y: auto !important; /* تم تعديلها للسماح بالسكرول العمودي والأفقي معاً */
+            display: block !important;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 15px;
+            max-height: 78vh; /* حصر الارتفاع الأقصى للمحتوى الداخلي ليعمل السكرول بانتظام */
+        }
+        
+        /* گرنگترین بەش: پاراستنی ڕیزبەندی ئاسۆیی ستوونەکان لە مۆبایلدا */
+        .poster-tree-flex {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 32px;
+            align-items: flex-start !important; /* تم تعديلها من center إلى flex-start لمنع اختفاء العناصر العلوية */
+            justify-content: center;
+            min-width: 1350px; 
+            padding-top: 20px; /* مسافة أمان علوية */
+        }
+
+        /* کلاسی بنەڕەتی ستوونەکان */
+        .poster-column-shrink-fix {
+            flex-shrink: 0 !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around; /* توزيع متناسق وعادل للمباريات عمودياً */
+            min-height: 640px; /* تحويلها لارتفاع مرن وأكبر ليعطي مساحة كافية لدور الـ 32 */
+        }
+
+        /* کۆنترۆڵکردنی بۆشایی تایبەت بە هەر قۆناغێک بۆ دروستکردنی شێوەی درەختی ڕێک */
+        .r32-gap { gap: 10px; }
+        .r16-gap { gap: 42px; }  /* زیادکردنی مەودای نێوان یارییەکانی خولی 16 */
+        .qf-gap { gap: 110px; }  /* زیادکردنی مەودای نێوان یارییەکانی خولی 8 (چارەک) */
+
+        .modal-scroll-wrapper::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .modal-scroll-wrapper::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .modal-scroll-wrapper::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-12 selection:bg-amber-500 selection:text-slate-900">
+
+    <header class="text-center my-8 px-4">
+        <div class="inline-block bg-amber-500/10 text-amber-400 text-xs font-semibold px-4 py-1.5 rounded-full border border-amber-500/30 mb-3 uppercase tracking-wider">
+            دروستکردنی: محمد قیس
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight drop-shadow-xl">
+            پێشبینی کردن بۆ مۆندیالی 2026
+        </h1>
+        <p class="text-slate-400 mt-2 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
+             پێشکەش بە وەرزش دۆستانی کوردستان<br><span class="text-amber-400 font-medium"></span>
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 space-y-12">
+        
+        <section id="groups-section" class="space-y-6">
+            <div class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">قۆناغی کۆمەڵەکان
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">* بە کیلیک کردن لەسەر تیپەکان، ڕیزبەندی یەکەم, دووەم و سێیەم دیاریbکە.</p>
+                </div>
+            </div>
+            
+            <div id="groups-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+            
+            <div class="text-center pt-4">
+                <button onclick="goToThirdPlaces()" class="w-full sm:w-auto bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-extrabold px-10 py-4 rounded-xl text-base transition duration-300 shadow-lg shadow-amber-500/10 hover:shadow-amber-500/20 active:scale-98 cursor-pointer">دیاریکردنی باشترین سێیەمەکان
+                </button>
+            </div>
+        </section>
+
+        <section id="third-places-section" style="display: none;" class="space-y-6 animate-fadeIn">
+            <div class="glass-card p-4 rounded-2xl">
+                <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2"> هەڵبژاردنی هەشت باشترین تیپی سێیەم 
+                </h2>
+                <p class="text-xs text-slate-400 mt-1">* لە کۆی دوازدە تیپی سێیەم، ئەو هەشت تیپە دیاریbکە کە شایستەی سەرکەوتنن.</p>
+            </div>
+            
+            <div id="third-places-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+            
+            <div class="text-center pt-4">
+                <button onclick="processKnockout()" class="w-full sm:w-auto bg-gradient-to-l from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-extrabold px-10 py-4 rounded-xl text-base transition duration-300 shadow-lg shadow-emerald-500/10 active:scale-98 cursor-pointer">
+                    دروستکردنی قۆناغی کرانەدەرەوە
+                </button>
+            </div>
+        </section>
+
+        <section id="knockout-section" style="display: none;" class="space-y-8 animate-fadeIn">
+            <div class="glass-card p-4 rounded-2xl">
+                <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2"> قۆناغی کرانەدەرەوە 
+                </h2>
+                <p class="text-xs text-slate-400 mt-1">  * کلیك لەسەر هەر تیپێك بکە بۆ ئەوەی بڕواتە قۆناغی داهاتوو تا دەگەیتە یاری کۆتایی.</p>
+            </div>
+            
+            <div class="space-y-12 bg-slate-950/40 p-4 sm:p-6 rounded-2xl border border-slate-800/80 shadow-2xl">
+                
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2 bg-slate-900/60 w-fit px-3 py-1.5 rounded-lg border border-slate-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> قۆناغی ٣٢ (Round of 32)</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-[10px] uppercase tracking-wider font-extrabold text-slate-500 mb-3 text-center bg-slate-900/20 py-1 rounded">بلۆکی لای چەپ</h4>
+                            <div id="r32-left" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-[10px] uppercase tracking-wider font-extrabold text-slate-500 mb-3 text-center bg-slate-900/20 py-1 rounded">بلۆکی لای ڕاست</h4>
+                            <div id="r32-right" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-800/60">
+
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2 bg-slate-900/60 w-fit px-3 py-1.5 rounded-lg border border-slate-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> قۆناغی ١٦ (Round of 16)</h3>
+                    <div id="r16-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                </div>
+
+                <hr class="border-slate-800/60">
+
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2 bg-slate-900/60 w-fit px-3 py-1.5 rounded-lg border border-slate-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> چارەکی کۆتایی - قۆناغی ٨ (Quarter-Finals)</h3>
+                    <div id="qf-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                </div>
+
+                <hr class="border-slate-800/60">
+
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2 bg-slate-900/60 w-fit px-3 py-1.5 rounded-lg border border-slate-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> نیوەی کۆتایی (Semi-Finals)</h3>
+                    <div id="sf-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+
+                <div class="border-t border-slate-800 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-card p-4 rounded-xl text-center border border-blue-500/10">
+                        <h3 class="text-sm font-bold text-blue-400 mb-3 flex items-center justify-center gap-2"> یاری پلەی سێیەم
+                        </h3>
+                        <div id="third-place-container"></div>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl text-center border border-amber-500/20 bg-amber-500/5">
+                        <h3 class="text-base font-black text-amber-400 mb-3 flex items-center justify-center gap-2"> یاری کۆتایی
+                        </h3>
+                        <div id="finals-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="champion-display" style="display: none;" class="animate-gold text-center my-8 bg-gradient-to-br from-amber-500 via-yellow-400 to-amber-600 p-6 sm:p-8 rounded-3xl text-slate-950 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-slate-950/5 text-9xl font-black transform rotate-12 pointer-events-none">🏆</div>
+                
+                <h2 class="text-xl sm:text-2xl font-black mb-1">پاڵەوانی مۆندیالی 2026</h2>
+                <div id="champion-name" class="text-3xl sm:text-5xl font-black tracking-wide drop-shadow flex items-center justify-center gap-3"></div>
+                
+                <div class="mt-5 space-y-2 flex flex-col items-center justify-center">
+                    <div id="second-place-name" class="text-xs sm:text-sm font-bold bg-slate-950 text-white inline-flex items-center gap-2 px-4 py-1.5 rounded-full shadow-inner"></div>
+                    <div id="third-place-name" class="text-xs sm:text-sm font-bold bg-slate-950 text-white inline-flex items-center gap-2 px-4 py-1.5 rounded-full shadow-inner"></div>
+                    <div id="fourth-place-name" class="text-xs sm:text-sm font-bold bg-slate-950 text-white inline-flex items-center gap-2 px-4 py-1.5 rounded-full shadow-inner"></div>
+                </div>
+
+                <div class="mt-8">
+                    <button onclick="openMyPredictionModal()" class="bg-slate-950 hover:bg-slate-900 text-amber-400 font-extrabold px-8 py-3.5 rounded-xl text-sm transition duration-300 shadow-xl border border-amber-500/20 active:scale-95 cursor-pointer">پێشبینی من 
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="prediction-modal" style="display: none;" class="fixed inset-0 z-50 bg-slate-950/98 backdrop-blur-md flex items-center justify-center p-2">
+        <div class="bg-black/95 max-w-[1400px] w-full rounded-3xl p-4 sm:p-6 border border-slate-800 max-h-[95vh] overflow-y-auto relative text-slate-100 shadow-2xl">
+            <button onclick="closeMyPredictionModal()" class="absolute top-4 left-4 text-slate-400 hover:text-white text-2xl cursor-pointer z-50">×</button>
+            
+            <div class="text-center mb-4">
+                <h2 class="text-xl font-black text-white tracking-widest uppercase">WORLD CHAMPIONS</h2>
+                <p class="text-[11px] text-slate-500 mt-1">پێشبینی تۆ بۆ مۆندیالی 2026</p>
+            </div>
+
+            <div class="modal-scroll-wrapper" dir="ltr">
+                <div id="modal-content-area" class="poster-tree-flex p-6 bg-black/60 rounded-3xl border border-slate-900/50"></div>
+            </div>
+            
+            <div class="text-center pt-2 mt-4 border-t border-slate-900">
+                <button onclick="closeMyPredictionModal()" class="bg-slate-800 hover:bg-slate-700 text-white px-8 py-2 rounded-xl text-xs font-bold cursor-pointer">داخستن</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center text-slate-500 text-[11px] mt-12 border-t border-slate-900 pt-6">
+        <p>© 2026 هەموو مافەکان پارێزراوە بۆ محمد قیس</p>
+    </div>
+
+    <script>
+        const officialGroups = {
+            'A': [{name: 'مەکسیک', flag: 'mx'}, {name: 'باشووری ئەفریقا', flag: 'za'}, {name: 'کۆریای باشوور', flag: 'kr'}, {name: 'چیک', flag: 'cz'}],
+            'B': [{name: 'کەنەدا', flag: 'ca'}, {name: 'سویسرا', flag: 'ch'}, {name: 'قەتەر', flag: 'qa'}, {name: 'بۆسنە و هەرزەگۆڤین', flag: 'ba'}],
+            'C': [{name: 'بەڕازیل', flag: 'br'}, {name: 'مەغریب', flag: 'ma'}, {name: 'هایتی', flag: 'ht'}, {name: 'سکۆتلەندا', flag: 'gb-sct'}],
+            'D': [{name: 'ئەمریکا', flag: 'us'}, {name: 'پاراگوای', flag: 'py'}, {name: 'ئۆسترالیا', flag: 'au'}, {name: 'تورکیا', flag: 'tr'}],
+            'E': [{name: 'ئەڵمانیا', flag: 'de'}, {name: 'کوراساو', flag: 'cw'}, {name: 'کۆتدیڤوار', flag: 'ci'}, {name: 'ئیکوادۆر', flag: 'ec'}],
+            'F': [{name: 'هۆڵەندا', flag: 'nl'}, {name: 'ژاپۆن', flag: 'jp'}, {name: 'سوید', flag: 'se'}, {name: 'تونس', flag: 'tn'}],
+            'G': [{name: 'بەلجیکا', flag: 'be'}, {name: 'میسر', flag: 'eg'}, {name: 'ئێران', flag: 'ir'}, {name: 'نیوزیلەندا', flag: 'nz'}],
+            'H': [{name: 'ئیسپانیا', flag: 'es'}, {name: 'کابۆ ڤێردی', flag: 'cv'}, {name: 'سعوودیە', flag: 'sa'}, {name: 'ئۆڕوگوای', flag: 'uy'}],
+            'I': [{name: 'فەڕەنسا', flag: 'fr'}, {name: 'سێنیگال', flag: 'sn'}, {name: 'عێراق', flag: 'iq'}, {name: 'نەرویج', flag: 'no'}],
+            'J': [{name: 'ئەرژەنتین', flag: 'ar'}, {name: 'جەزائیر', flag: 'dz'}, {name: 'نەمسا', flag: 'at'}, {name: 'ئوردن', flag: 'jo'}],
+            'K': [{name: 'پورتوگال', flag: 'pt'}, {name: 'ئۆزبەکستان', flag: 'uz'}, {name: 'کۆلۆمبیا', flag: 'co'}, {name: 'کۆنگۆی دیموکرات', flag: 'cd'}],
+            'L': [{name: 'ئینگلتەرا', flag: 'gb-eng'}, {name: 'کرواتیا', flag: 'hr'}, {name: 'غانا', flag: 'gh'}, {name: 'پەنەما', flag: 'pa'}]
+        };
+
+        let groupResults = {}; 
+        let bestThirds = [];
+        
+        let bracket = {
+            r32_winners: {},
+            r16_winners: {},
+            qf_winners: {},
+            sf_winners: {},
+            finalists: [null, null],
+            losersSf: [null, null],
+            bronze_winner: null,
+            bronze_loser: null,
+            gold_winner: null,
+            gold_loser: null
+        };
+
+        let currentLeftMatches = [];
+        let currentRightMatches = [];
+
+        const groupsContainer = document.getElementById('groups-container');
+        for (const [letter, teams] of Object.entries(officialGroups)) {
+            let html = `<div class="glass-card p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                <h3 class="text-sm font-extrabold text-amber-400 mb-3 border-b border-slate-800/60 pb-2 flex justify-between items-center">
+                    <span>کۆمەڵەی ${letter}</span>
+                </h3>
+                <div class="space-y-1.5 flex-1">`;
+            teams.forEach(team => {
+                html += `
+                    <button onclick="selectTeam('${letter}', '${team.name}', '${team.flag}', this)" class="w-full text-right p-2.5 bg-slate-900/40 hover:bg-slate-800/60 rounded-lg transition text-xs font-medium flex justify-between items-center cursor-pointer border border-transparent hover:border-slate-700/50">
+                        <span class="flex items-center gap-2">${team.name} <img src="https://flagcdn.com/${team.flag}.svg" class="flag-img"></span>
+                        <span class="badge text-[10px] font-bold text-slate-950 bg-white px-2 py-0.5 rounded-md hidden shadow-sm"></span>
+                    </button>`;
+            });
+            html += `</div></div>`;
+            groupsContainer.innerHTML += html;
+        }
+
+        function selectTeam(letter, teamName, teamFlag, el) {
+            if (!groupResults[letter]) groupResults[letter] = [];
+            const idx = groupResults[letter].findIndex(t => t.name === teamName);
+            const badge = el.querySelector('.badge');
+
+            if (idx > -1) {
+                groupResults[letter].splice(idx, 1);
+                el.classList.remove('bg-gradient-to-l', 'from-amber-400', 'to-yellow-400', 'text-slate-950', 'font-bold', 'border-amber-500/30');
+                el.classList.add('text-slate-100');
+                badge.classList.add('hidden');
+            } else {
+                if (groupResults[letter].length >= 3) return; 
+                groupResults[letter].push({name: teamName, flag: teamFlag});
+                el.classList.remove('text-slate-100');
+                el.classList.add('bg-gradient-to-l', 'from-amber-400', 'to-yellow-400', 'text-slate-950', 'font-bold', 'border-amber-500/30');
+                const ranks = ["1 🥇", "2 🥈", "3 🥉"];
+                badge.innerText = ranks[groupResults[letter].length - 1];
+                badge.classList.remove('hidden');
+            }
+        }
+
+        function goToThirdPlaces() {
+            for (const key of Object.keys(officialGroups)) {
+                if (!groupResults[key] || groupResults[key].length < 3) {
+                    alert(`تکایە سەرکەتووانی کۆمەڵەی ${key} دیاریبکە!`);
+                    return;
+                }
+            }
+            document.getElementById('groups-section').style.display = 'none';
+            document.getElementById('third-places-section').style.display = 'block';
+
+            const thirdContainer = document.getElementById('third-places-container');
+            thirdContainer.innerHTML = '';
+            bestThirds = []; 
+
+            Object.keys(groupResults).forEach(letter => {
+                const team = groupResults[letter][2];
+                const btn = document.createElement('button');
+                btn.className = "p-3 bg-slate-900/60 hover:bg-slate-800 rounded-xl font-semibold border border-slate-800 transition cursor-pointer text-center block w-full text-xs text-slate-200";
+                btn.innerHTML = `<span class="flex items-center justify-center gap-1.5">${team.name} <img src="https://flagcdn.com/${team.flag}.svg" class="flag-img"></span> <span class="text-[10px] block text-slate-500 mt-1">(کۆمەڵەی ${letter})</span>`;
+                
+                btn.onclick = function() {
+                    const idx = bestThirds.findIndex(t => t.name === team.name);
+                    if (idx > -1) {
+                        bestThirds.splice(idx, 1);
+                        btn.style.background = 'rgba(15, 23, 42, 0.6)';
+                        btn.style.borderColor = '#1e293b';
+                        btn.style.color = '#e2e8f0';
+                    } else {
+                        if (bestThirds.length >= 8) {
+                            alert("تەنها ٨ تیپی باشترینی سێیەم جێگەی دەبێتەوە!");
+                            return;
+                        }
+                        bestThirds.push(team);
+                        btn.style.background = 'linear-gradient(to left, #10b981, #059669)';
+                        btn.style.borderColor = 'transparent';
+                        btn.style.color = '#ffffff';
+                    }
+                };
+                thirdContainer.appendChild(btn);
+            });
+        }
+
+        function processKnockout() {
+            if (bestThirds.length < 8) {
+                alert("تکایە دەبێت ٨ تیپی باشترینی سێیەم هەڵبژێریت!");
+                return;
+            }
+
+            document.getElementById('third-places-section').style.display = 'none';
+            document.getElementById('knockout-section').style.display = 'block';
+
+            currentLeftMatches = [
+                { id: 0, label: '1E vs 3ABCDF', t1: groupResults['E'][0], t2: bestThirds[0] },
+                { id: 1, label: '1I vs 3CDFGH', t1: groupResults['I'][0], t2: bestThirds[1] },
+                { id: 2, label: '2A vs 2B',     t1: groupResults['A'][1], t2: groupResults['B'][1] },
+                { id: 3, label: '1F vs 2C',     t1: groupResults['F'][0], t2: groupResults['C'][1] },
+                { id: 4, label: '2K vs 2L',     t1: groupResults['K'][1], t2: groupResults['L'][1] },
+                { id: 5, label: '1H vs 2J',     t1: groupResults['H'][0], t2: groupResults['J'][1] },
+                { id: 6, label: '1D vs 3BEFIJ', t1: groupResults['D'][0], t2: bestThirds[2] },
+                { id: 7, label: '1G vs 3AEHIJ', t1: groupResults['G'][0], t2: bestThirds[3] }
+            ];
+
+            currentRightMatches = [
+                { id: 8,  label: '1C vs 2F',     t1: groupResults['C'][0], t2: groupResults['F'][1] },
+                { id: 9,  label: '2E vs 2I',     t1: groupResults['E'][1], t2: groupResults['I'][1] },
+                { id: 10, label: '1A vs 3CEFHI', t1: groupResults['A'][0], t2: bestThirds[4] },
+                { id: 11, label: '1L vs 3EHIJK', t1: groupResults['L'][0], t2: bestThirds[5] },
+                { id: 12, label: '1J vs 2H',     t1: groupResults['J'][0], t2: groupResults['H'][1] },
+                { id: 13, label: '2D vs 2G',     t1: groupResults['D'][1], t2: groupResults['G'][1] },
+                { id: 14, label: '1B vs 3EFGIJ', t1: groupResults['B'][0], t2: bestThirds[6] },
+                { id: 15, label: '1K vs 3DEIJL', t1: groupResults['K'][0], t2: bestThirds[7] }
+            ];
+
+            renderR32Half(currentLeftMatches, 'r32-left');
+            renderR32Half(currentRightMatches, 'r32-right');
+            renderAllSubsequentRounds();
+        }
+
+        function renderR32Half(matches, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            matches.forEach((m) => {
+                const savedWinnerSlot = bracket.r32_winners[m.id];
+                const bg1 = savedWinnerSlot === 1 ? 'style="background: #10b981 !important; color: white;"' : '';
+                const bg2 = savedWinnerSlot === 2 ? 'style="background: #10b981 !important; color: white;"' : '';
+
+                container.innerHTML += `
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/80 text-xs flex flex-col justify-between space-y-2">
+                        <div class="text-center text-[10px] text-amber-500 font-bold tracking-wider">${m.label}</div>
+                        <button id="m${m.id}-btn1" ${bg1} onclick="winR32(${m.id}, '${m.t1.name}', '${m.t1.flag}', 1)" class="w-full flex justify-between items-center p-2 bg-slate-950/60 border border-slate-800/40 rounded-lg text-slate-300 transition hover:bg-slate-800 cursor-pointer"><span>${m.t1.name}</span><img src="https://flagcdn.com/${m.t1.flag}.svg" class="flag-img"></button>
+                        <button id="m${m.id}-btn2" ${bg2} onclick="winR32(${m.id}, '${m.t2.name}', '${m.t2.flag}', 2)" class="w-full flex justify-between items-center p-2 bg-slate-950/60 border border-slate-800/40 rounded-lg text-slate-300 transition hover:bg-slate-800 cursor-pointer"><span>${m.t2.name}</span><img src="https://flagcdn.com/${m.t2.flag}.svg" class="flag-img"></button>
+                    </div>`;
+            });
+        }
+
+        function winR32(matchId, winnerName, winnerFlag, slot) {
+            bracket.r32_winners[matchId] = slot;
+            let r16Index = Math.floor(matchId / 2);
+            let r16Slot = matchId % 2;
+            
+            if (!bracket[`r16_match_${r16Index}`]) bracket[`r16_match_${r16Index}`] = [null, null];
+            bracket[`r16_match_${r16Index}`][r16Slot] = {name: winnerName, flag: winnerFlag};
+
+            if(bracket.r16_winners[r16Index] !== undefined) delete bracket.r16_winners[r16Index];
+
+            renderR32Half(currentLeftMatches, 'r32-left');
+            renderR32Half(currentRightMatches, 'r32-right');
+            renderAllSubsequentRounds();
+        }
+
+        function renderAllSubsequentRounds() {
+            const r16Container = document.getElementById('r16-container');
+            r16Container.innerHTML = '';
+            for (let i = 0; i < 8; i++) {
+                const teams = bracket[`r16_match_${i}`] || [null, null];
+                const savedWinnerSlot = bracket.r16_winners[i];
+                const bg0 = savedWinnerSlot === 0 ? 'style="background: #10b981 !important; color: white;"' : '';
+                const bg1 = savedWinnerSlot === 1 ? 'style="background: #10b981 !important; color: white;"' : '';
+
+                r16Container.innerHTML += `
+                    <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800 text-xs">
+                        <div class="text-center text-[10px] text-slate-500 mb-2">یاری ${i+1}</div>
+                        <button ${bg0} ${!teams[0]?'disabled':''} onclick="winR16(${i}, 0, '${teams[0]?.name}', '${teams[0]?.flag}')" class="w-full flex justify-between items-center p-2 my-0.5 bg-slate-950 rounded-md text-slate-300 border border-slate-900/60 font-medium cursor-pointer ${!teams[0]?'opacity-30':''}"><span>${teams[0]?teams[0].name:'؟'}</span> ${teams[0]?`<img src="https://flagcdn.com/${teams[0].flag}.svg" class="flag-img">`:''}</button>
+                        <button ${bg1} ${!teams[1]?'disabled':''} onclick="winR16(${i}, 1, '${teams[1]?.name}', '${teams[1]?.flag}')" class="w-full flex justify-between items-center p-2 my-0.5 bg-slate-950 rounded-md text-slate-300 border border-slate-900/60 font-medium cursor-pointer ${!teams[1]?'opacity-30':''}"><span>${teams[1]?teams[1].name:'؟'}</span> ${teams[1]?`<img src="https://flagcdn.com/${teams[1].flag}.svg" class="flag-img">`:''}</button>
+                    </div>`;
+            }
+
+            const qfContainer = document.getElementById('qf-container');
+            qfContainer.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const teams = bracket[`qf_match_${i}`] || [null, null];
+                const savedWinnerSlot = bracket.qf_winners[i];
+                const bg0 = savedWinnerSlot === 0 ? 'style="background: #10b981 !important; color: white;"' : '';
+                const bg1 = savedWinnerSlot === 1 ? 'style="background: #10b981 !important; color: white;"' : '';
+
+                qfContainer.innerHTML += `
+                    <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800 text-xs">
+                        <div class="text-center text-[10px] text-amber-500 font-bold mb-2">چارەک ${i+1}</div>
+                        <button ${bg0} ${!teams[0]?'disabled':''} onclick="winQf(${i}, 0, '${teams[0]?.name}', '${teams[0]?.flag}')" class="w-full flex justify-between items-center p-2 my-0.5 bg-slate-950 rounded-md text-slate-300 font-medium cursor-pointer ${!teams[0]?'opacity-30':''}"><span>${teams[0]?teams[0].name:'؟'}</span> ${teams[0]?`<img src="https://flagcdn.com/${teams[0].flag}.svg" class="flag-img">`:''}</button>
+                        <button ${bg1} ${!teams[1]?'disabled':''} onclick="winQf(${i}, 1, '${teams[1]?.name}', '${teams[1]?.flag}')" class="w-full flex justify-between items-center p-2 my-0.5 bg-slate-950 rounded-md text-slate-300 font-medium cursor-pointer ${!teams[1]?'opacity-30':''}"><span>${teams[1]?teams[1].name:'؟'}</span> ${teams[1]?`<img src="https://flagcdn.com/${teams[1].flag}.svg" class="flag-img">`:''}</button>
+                    </div>`;
+            }
+
+            const sfContainer = document.getElementById('sf-container');
+            sfContainer.innerHTML = '';
+            for (let i = 0; i < 2; i++) {
+                const teams = bracket[`sf_match_${i}`] || [null, null];
+                const savedWinnerSlot = bracket.sf_winners[i];
+                const bg0 = savedWinnerSlot === 0 ? 'style="background: #10b981 !important; color: white;"' : '';
+                const bg1 = savedWinnerSlot === 1 ? 'style="background: #10b981 !important; color: white;"' : '';
+
+                sfContainer.innerHTML += `
+                    <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800 text-xs">
+                        <div class="text-center text-[10px] text-amber-500 font-bold mb-2">نیوەی کۆتایی ${i+1}</div>
+                        <button ${bg0} ${!teams[0]?'disabled':''} onclick="winSf(${i}, 0, '${teams[0]?.name}', '${teams[0]?.flag}', '${teams[1]?.name}', '${teams[1]?.flag}')" class="w-full flex justify-between items-center p-2.5 my-0.5 bg-slate-950 rounded-md text-white font-bold cursor-pointer"><span>${teams[0]?teams[0].name:'؟'}</span> ${teams[0]?`<img src="https://flagcdn.com/${teams[0].flag}.svg" class="flag-img">`:''}</button>
+                        <button ${bg1} ${!teams[1]?'disabled':''} onclick="winSf(${i}, 1, '${teams[1]?.name}', '${teams[1]?.flag}', '${teams[0]?.name}', '${teams[0]?.flag}')" class="w-full flex justify-between items-center p-2.5 my-0.5 bg-slate-950 rounded-md text-white font-bold cursor-pointer"><span>${teams[1]?teams[1].name:'؟'}</span> ${teams[1]?`<img src="https://flagcdn.com/${teams[1].flag}.svg" class="flag-img">`:''}</button>
+                    </div>`;
+            }
+
+            const thirdContainer = document.getElementById('third-place-container');
+            const t3_1 = bracket.losersSf[0];
+            const t3_2 = bracket.losersSf[1];
+            const bgBronze0 = bracket.bronze_winner?.name === t3_1?.name && t3_1 ? 'style="background: #059669 !important; color: white;"' : '';
+            const bgBronze1 = bracket.bronze_winner?.name === t3_2?.name && t3_2 ? 'style="background: #059669 !important; color: white;"' : '';
+
+            thirdContainer.innerHTML = `
+                <div class="p-1.5 space-y-2">
+                    <button ${bgBronze0} ${!t3_1?'disabled':''} onclick="winBronze('${t3_1?.name}', '${t3_1?.flag}', '${t3_2?.name}', '${t3_2?.flag}')" class="w-full flex justify-between items-center p-2 bg-slate-950 hover:bg-slate-800 text-xs text-slate-300 rounded-lg font-bold cursor-pointer transition"><span>${t3_1?t3_1.name:'؟'}</span> ${t3_1?`<img src="https://flagcdn.com/${t3_1.flag}.svg" class="flag-img">`:''}</button>
+                    <button ${bgBronze1} ${!t3_2?'disabled':''} onclick="winBronze('${t3_2?.name}', '${t3_2?.flag}', '${t3_1?.name}', '${t3_1?.flag}')" class="w-full flex justify-between items-center p-2 bg-slate-950 hover:bg-slate-800 text-xs text-slate-300 rounded-lg font-bold cursor-pointer transition"><span>${t3_2?t3_2.name:'؟'}</span> ${t3_2?`<img src="https://flagcdn.com/${t3_2.flag}.svg" class="flag-img">`:''}</button>
+                </div>`;
+
+            const finalsContainer = document.getElementById('finals-container');
+            const f1 = bracket.finalists[0];
+            const f2 = bracket.finalists[1];
+            const bgGold0 = bracket.gold_winner?.name === f1?.name && f1 ? 'style="background: #10b981 !important; color: white;"' : 'class="bg-gradient-to-l from-amber-500 to-yellow-500 text-slate-950"';
+            const bgGold1 = bracket.gold_winner?.name === f2?.name && f2 ? 'style="background: #10b981 !important; color: white;"' : 'class="bg-gradient-to-l from-amber-500 to-yellow-500 text-slate-950"';
+
+            finalsContainer.innerHTML = `
+                <div class="p-1.5 space-y-2">
+                    <button ${!f1?'disabled':''} ${bgGold0.startsWith('style') ? bgGold0 : ''} ${bgGold0.startsWith('class') ? bgGold0 : ''} onclick="declareChampion('${f1?.name}', '${f1?.flag}', '${f2?.name}', '${f2?.flag}')" class="w-full flex justify-between items-center p-2.5 font-extrabold rounded-lg text-xs hover:opacity-90 cursor-pointer transition"><span>🏆 ${f1?f1.name:'؟'}</span> ${f1?`<img src="https://flagcdn.com/${f1.flag}.svg" class="flag-img">`:''}</button>
+                    <button ${!f2?'disabled':''} ${bgGold1.startsWith('style') ? bgGold1 : ''} ${bgGold1.startsWith('class') ? bgGold1 : ''} onclick="declareChampion('${f2?.name}', '${f2?.flag}', '${f1?.name}', '${f1?.flag}')" class="w-full flex justify-between items-center p-2.5 font-extrabold rounded-lg text-xs hover:opacity-90 cursor-pointer transition"><span>🏆 ${f2?f2.name:'؟'}</span> ${f2?`<img src="https://flagcdn.com/${f2.flag}.svg" class="flag-img">`:''}</button>
+                </div>`;
+        }
+
+        function winR16(index, slot, name, flag) {
+            bracket.r16_winners[index] = slot; 
+            let qfIndex = Math.floor(index / 2);
+            let qfSlot = index % 2;
+            if (!bracket[`qf_match_${qfIndex}`]) bracket[`qf_match_${qfIndex}`] = [null, null];
+            bracket[`qf_match_${qfIndex}`][qfSlot] = {name, flag};
+            renderAllSubsequentRounds();
+        }
+
+        function winQf(index, slot, name, flag) {
+            bracket.qf_winners[index] = slot; 
+            let sfIndex = Math.floor(index / 2);
+            let sfSlot = index % 2;
+            if (!bracket[`sf_match_${sfIndex}`]) bracket[`sf_match_${sfIndex}`] = [null, null];
+            bracket[`sf_match_${sfIndex}`][sfSlot] = {name, flag};
+            renderAllSubsequentRounds();
+        }
+
+        function winSf(index, slot, wName, wFlag, lName, lFlag) {
+            bracket.sf_winners[index] = slot; 
+            bracket.finalists[index] = {name: wName, flag: wFlag}; 
+            bracket.losersSf[index] = {name: lName, flag: lFlag};   
+            renderAllSubsequentRounds();
+        }
+
+        function winBronze(wName, wFlag, lName, lFlag) {
+            bracket.bronze_winner = {name: wName, flag: wFlag}; 
+            bracket.bronze_loser = {name: lName, flag: lFlag};
+            renderAllSubsequentRounds();
+            updateLiveDisplays();
+        }
+
+        function declareChampion(wName, wFlag, lName, lFlag) {
+            bracket.gold_winner = {name: wName, flag: wFlag}; 
+            bracket.gold_loser = {name: lName, flag: lFlag};
+            renderAllSubsequentRounds();
+            
+            document.getElementById('champion-display').style.display = 'block';
+            updateLiveDisplays();
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function updateLiveDisplays() {
+            if (bracket.gold_winner) {
+                document.getElementById('champion-name').innerHTML = `${bracket.gold_winner.name} <img src="https://flagcdn.com/${bracket.gold_winner.flag}.svg" class="w-12 h-8 rounded shadow inline-block">`;
+            }
+            if (bracket.gold_loser) {
+                document.getElementById('second-place-name').innerHTML = `<span>پلەی دووەم 🥈: ${bracket.gold_loser.name}</span> <img src="https://flagcdn.com/${bracket.gold_loser.flag}.svg" class="flag-img">`;
+            }
+            if (bracket.bronze_winner) {
+                document.getElementById('third-place-name').innerHTML = `<span>پلەی سێیەم 🥉: ${bracket.bronze_winner.name}</span> <img src="https://flagcdn.com/${bracket.bronze_winner.flag}.svg" class="flag-img">`;
+            }
+            if (bracket.bronze_loser) {
+                document.getElementById('fourth-place-name').innerHTML = `<span>پلەی چوارەم : ${bracket.bronze_loser.name}</span> <img src="https://flagcdn.com/${bracket.bronze_loser.flag}.svg" class="flag-img">`;
+            }
+        }
+
+        function openMyPredictionModal() {
+            const modal = document.getElementById('prediction-modal');
+            const content = document.getElementById('modal-content-area');
+
+            // 1. قۆناغی ٣٢ لای چەپ
+            let r32LeftHtml = `<div class="poster-column-shrink-fix r32-gap">`;
+            for(let i=0; i<8; i++) {
+                let m = currentLeftMatches[i];
+                r32LeftHtml += `<div class="bracket-connector-left my-auto" style="height: calc(100% / 8);">
+                    <div class="flex flex-col gap-1 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20 shadow-sm">
+                        <div class="bracket-slot">${m.t1 ? `<img src="https://flagcdn.com/${m.t1.flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${m.t2 ? `<img src="https://flagcdn.com/${m.t2.flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>`;
+            }
+            r32LeftHtml += `</div>`;
+
+            // 2. قۆناغی ١٦ لای چەپ - زیادکردنی بۆشایی عمودی (r16-gap)
+            let r16LeftHtml = `<div class="poster-column-shrink-fix r16-gap">`;
+            for(let i=0; i<4; i++) {
+                let teams = bracket[`r16_match_${i}`] || [null, null];
+                r16LeftHtml += `<div class="bracket-connector-left my-auto" style="height: calc(100% / 4);">
+                    <div class="flex flex-col gap-4 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20">
+                        <div class="bracket-slot">${teams[0] ? `<img src="https://flagcdn.com/${teams[0].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${teams[1] ? `<img src="https://flagcdn.com/${teams[1].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>`;
+            }
+            r16LeftHtml += `</div>`;
+
+            // 3. چارەکی کۆتایی لای چەپ (دور 8) - زیادکردنی بۆشایی گەورە عمودی (qf-gap)
+            let qfLeftHtml = `<div class="poster-column-shrink-fix qf-gap">`;
+            for(let i=0; i<2; i++) {
+                let teams = bracket[`qf_match_${i}`] || [null, null];
+                qfLeftHtml += `<div class="bracket-connector-left my-auto" style="height: calc(100% / 2);">
+                    <div class="flex flex-col gap-4 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20">
+                        <div class="bracket-slot">${teams[0] ? `<img src="https://flagcdn.com/${teams[0].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${teams[1] ? `<img src="https://flagcdn.com/${teams[1].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>`;
+            }
+            qfLeftHtml += `</div>`;
+
+            // 4. نیوەی کۆتایی لای چەپ
+            let sfLeftTeams = bracket[`sf_match_0`] || [null, null];
+            let sfLeftHtml = `<div class="poster-column-shrink-fix">
+                <div class="bracket-connector-left my-auto h-full">
+                    <div class="flex flex-col gap-4 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20">
+                        <div class="bracket-slot">${sfLeftTeams[0] ? `<img src="https://flagcdn.com/${sfLeftTeams[0].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${sfLeftTeams[1] ? `<img src="https://flagcdn.com/${sfLeftTeams[1].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>
+            </div>`;
+
+            // 5. یاری کۆتایی لای چەپ
+            let fLeftWinner = bracket.finalists[0];
+            let finalLeftHtml = `<div class="poster-column-shrink-fix">
+                <div class="bracket-connector-left final-column-fix my-auto h-full">
+                    <div class="bracket-slot border-amber-500/30 shadow-md">${fLeftWinner ? `<img src="https://flagcdn.com/${fLeftWinner.flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                </div>
+            </div>`;
+
+            // 6. سێنتەری ناوەڕاست (پۆدیۆم و جام)
+            let centerPodiumHtml = `<div class="flex flex-col items-center justify-center px-4 min-w-[240px] h-[480px]">
+                <div class="text-center mb-4 flex flex-col items-center">
+                    <div class="bg-gradient-to-b from-amber-400 to-yellow-500 p-0.5 rounded-xl shadow-2xl">
+                        <div class="bg-black px-5 py-2.5 rounded-xl flex flex-col items-center min-w-[130px]">
+                            ${bracket.gold_winner ? `
+                                <img src="https://flagcdn.com/${bracket.gold_winner.flag}.svg" class="w-14 h-9 object-cover rounded shadow">
+                                <span class="text-[8px] text-amber-400 font-black tracking-widest mt-1 uppercase">CHAMPION</span>
+                            ` : '<span class="text-slate-600 font-bold py-1 text-[10px]">🏆 WINNER</span>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="my-3 flex justify-center items-center">
+                    <span class="text-7xl filter drop-shadow-[0_10px_25px_rgba(251,191,36,0.3)]">🏆</span>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <div class="bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl flex flex-col items-center min-w-[110px]">
+                        ${bracket.bronze_winner ? `
+                            <img src="https://flagcdn.com/${bracket.bronze_winner.flag}.svg" class="w-10 h-6 object-cover rounded shadow">
+                        ` : '<div class="w-10 h-6 bg-white/5 border border-dashed border-white/10 rounded"></div>'}
+                        <span class="text-[7px] text-slate-400 font-bold mt-1 uppercase tracking-wider">BRONZE WINNER</span>
+                    </div>
+                </div>
+            </div>`;
+
+            // 7. یاری کۆتایی لای ڕاست
+            let fRightWinner = bracket.finalists[1];
+            let finalRightHtml = `<div class="poster-column-shrink-fix">
+                <div class="bracket-connector-right final-column-fix my-auto h-full">
+                    <div class="bracket-slot border-amber-500/30 shadow-md">${fRightWinner ? `<img src="https://flagcdn.com/${fRightWinner.flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                </div>
+            </div>`;
+
+            // 8. نیوەی کۆتایی لای ڕاست
+            let sfRightTeams = bracket[`sf_match_1`] || [null, null];
+            let sfRightHtml = `<div class="poster-column-shrink-fix">
+                <div class="bracket-connector-right my-auto h-full">
+                    <div class="flex flex-col gap-4 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20">
+                        <div class="bracket-slot">${sfRightTeams[0] ? `<img src="https://flagcdn.com/${sfRightTeams[0].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${sfRightTeams[1] ? `<img src="https://flagcdn.com/${sfRightTeams[1].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>
+            </div>`;
+
+            // 9. چارەکی کۆتایی لای ڕاست (دور 8) - زیادکردنی بۆشایی گەورە عمودی (qf-gap)
+            let qfRightHtml = `<div class="poster-column-shrink-fix qf-gap">`;
+            for(let i=2; i<4; i++) {
+                let teams = bracket[`qf_match_${i}`] || [null, null];
+                qfRightHtml += `<div class="bracket-connector-right my-auto" style="height: calc(100% / 2);">
+                    <div class="flex flex-col gap-4 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20">
+                        <div class="bracket-slot">${teams[0] ? `<img src="https://flagcdn.com/${teams[0].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${teams[1] ? `<img src="https://flagcdn.com/${teams[1].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>`;
+            }
+            qfRightHtml += `</div>`;
+
+            // 10. قۆناغی ١٦ لای ڕاست - زیادکردنی بۆشایی عمودی (r16-gap)
+            let r16RightHtml = `<div class="poster-column-shrink-fix r16-gap">`;
+            for(let i=4; i<8; i++) {
+                let teams = bracket[`r16_match_${i}`] || [null, null];
+                r16RightHtml += `<div class="bracket-connector-right my-auto" style="height: calc(100% / 4);">
+                    <div class="flex flex-col gap-4 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20">
+                        <div class="bracket-slot">${teams[0] ? `<img src="https://flagcdn.com/${teams[0].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${teams[1] ? `<img src="https://flagcdn.com/${teams[1].flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>`;
+            }
+            r16RightHtml += `</div>`;
+
+            // 11. قۆناغی ٣٢ لای ڕاست
+            let r32RightHtml = `<div class="poster-column-shrink-fix r32-gap">`;
+            for(let i=0; i<8; i++) {
+                let m = currentRightMatches[i];
+                r32RightHtml += `<div class="bracket-connector-right my-auto" style="height: calc(100% / 8);">
+                    <div class="flex flex-col gap-1 bg-slate-900/10 p-0.5 rounded-lg border border-slate-900/20 shadow-sm">
+                        <div class="bracket-slot">${m.t1 ? `<img src="https://flagcdn.com/${m.t1.flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                        <div class="bracket-slot">${m.t2 ? `<img src="https://flagcdn.com/${m.t2.flag}.svg" class="poster-flag">` : `<div class="poster-flag-empty"></div>`}</div>
+                    </div>
+                </div>`;
+            }
+            r32RightHtml += `</div>`;
+
+            content.innerHTML = `
+                ${r32LeftHtml}
+                ${r16LeftHtml}
+                ${qfLeftHtml}
+                ${sfLeftHtml}
+                ${finalLeftHtml}
+                
+                ${centerPodiumHtml}
+                
+                ${finalRightHtml}
+                ${sfRightHtml}
+                ${qfRightHtml}
+                ${r16RightHtml}
+                ${r32RightHtml}
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeMyPredictionModal() {
+            document.getElementById('prediction-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
